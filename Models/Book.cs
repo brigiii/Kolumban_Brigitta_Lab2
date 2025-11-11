@@ -16,8 +16,8 @@ namespace Kolumban_Brigitta_Lab2.Models
         public int? PublisherID { get; set; }
         public Publisher? Publisher { get; set; } //navigation property
         public int? AuthorsID { get; set; }
-        [Display(Name = "Author's Name")]
         public Author? Authors { get; set; }
-        
+        public ICollection<BookCategory>? BookCategories { get; set; }
+
     }
 }
