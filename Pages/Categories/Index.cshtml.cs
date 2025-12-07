@@ -1,12 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using Kolumban_Brigitta_Lab2.Data;
+using Kolumban_Brigitta_Lab2.Models;
+using Kolumban_Brigitta_Lab2.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using Kolumban_Brigitta_Lab2.Data;
-using Kolumban_Brigitta_Lab2.Models;
+using Nume_Pren_Lab2.ViewModels;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Kolumban_Brigitta_Lab2.Pages.Categories
 {
@@ -19,11 +21,39 @@ namespace Kolumban_Brigitta_Lab2.Pages.Categories
             _context = context;
         }
 
-        public IList<Category> Category { get;set; } = default!;
+        public IList<Category> Category { get; set; } = default!;
 
-        public async Task OnGetAsync()
+        public CategoriesIndexData CategoriesData { get; set; }
+        public int CategoryID { get; set; }
+        public int PublisherID { get; set; }
+        public int BookID { get; set; }
+        public async Task OnGetAsync(int? id, int? bookID)
         {
-            Category = await _context.Category.ToListAsync();
+            CategoriesData = new CategoriesIndexData();
+
+            CategoriesData.Categories = await _context.Category
+                .Include(c => c.BookCategories)
+                    .ThenInclude(bc => bc.Book)
+                        .ThenInclude(b => b.Authors)
+                .Include(c => c.BookCategories)
+                    .ThenInclude(bc => bc.Book)
+                        .ThenInclude(b => b.Publisher)
+                .OrderBy(c => c.CategoryName)
+                .ToListAsync();
+
+            if (id != null)
+            {
+                CategoryID = id.Value;
+
+                var category = CategoriesData.Categories
+                    .Where(c => c.ID == id.Value)
+                    .Single();
+
+                CategoriesData.Books = category.BookCategories
+                    .Select(bc => bc.Book)
+                    .ToList();
+            }
         }
+
     }
 }
